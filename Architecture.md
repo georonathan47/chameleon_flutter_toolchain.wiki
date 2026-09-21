@@ -105,6 +105,37 @@ every command. Notably: the flavor icon-generation subsystem
 installs the right platform-specific asset set (Android legacy/adaptive/Play
 Store icons, iOS Icon Composer bundles) per flavor automatically.
 
+## Swift Package Manager
+
+Every generated app resolves its iOS/macOS native dependencies via **Swift
+Package Manager** — Flutter's default dependency manager as of 3.44 (this
+toolchain's pinned version, see `.fvmrc`). Nothing in `chameleon create`
+turns this on; it's automatic. `ios/Podfile` still exists and CocoaPods
+still runs — Flutter falls back to it automatically for any plugin that
+hasn't adopted SPM yet — but for a plugin that has, SPM is what actually
+resolves it.
+
+This directly matters for `--permissions`: `permission_handler`'s SPM
+package finds the generated app's `Info.plist` on its own and enables each
+permission whose `NS*UsageDescription` key is present — no Podfile macro
+required. `chameleon create --permissions ...` writes both the `Info.plist`
+entries (the real, load-bearing mechanism under SPM) *and* the Podfile
+macros (redundant, kept only as the CocoaPods-fallback safety net) —
+verified for real: a generated `--permissions camera,notification,location`
+app's `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage`
+lists `permission_handler_apple` among its resolved packages, and the
+matching `Info.plist`/`AndroidManifest.xml` entries are genuinely present,
+not just assumed.
+
+If you ever need pure CocoaPods (a legacy CI image, say), that's a Flutter
+setting, not anything this toolchain generates:
+
+```yaml
+flutter:
+  config:
+    enable-swift-package-manager: false
+```
+
 ## Next
 
 **[Updating & Firebase →](Updating-and-Firebase)** or

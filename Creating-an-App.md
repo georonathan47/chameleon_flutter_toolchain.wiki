@@ -35,7 +35,7 @@ inspect the generated tree before it's built/verified/committed.
 | `-o, --output-dir <path>` | `.` | Where the project directory is created. |
 | `--state bloc\|cubit` | `bloc` | Default state-management shape for app-level code. `chameleon feature` always generates a Bloc regardless of this — see [Adding Features & State](Adding-Features-and-State). |
 | `--router go_router\|auto_route` | `go_router` | Which router package the generated app uses. |
-| `--permissions <list>` | none | Comma-separated: `camera`, `microphone`, `photos`, `location`, `notification`, `contacts`. Adds `permission_handler`, the right `Info.plist`/`AndroidManifest.xml` entries, and (on macOS, if CocoaPods is installed) actually runs `pod install`. |
+| `--permissions <list>` | none | Comma-separated: `camera`, `microphone`, `photos`, `location`, `notification`, `contacts`. Adds `permission_handler`, the right `Info.plist`/`AndroidManifest.xml` entries, and (on macOS, if CocoaPods is installed) runs `pod install` as a fallback — see [Architecture](Architecture#swift-package-manager): iOS resolves `permission_handler` via Swift Package Manager by default, which auto-activates each permission straight from the `Info.plist` entries this flag writes; no Podfile macro is actually required, though one's written too as CocoaPods-fallback redundancy. |
 | `--biometrics` | off | Wires `BiometricAuthenticator` to `local_auth` (Face ID / Touch ID / fingerprint). You still need to add `NSFaceIDUsageDescription` and the Android biometric permission by hand — `tool/checks.sh` in the generated app verifies both are present. |
 | `--no-install` | install on | Skip `flutter pub get`. |
 | `--no-codegen` | codegen on | Skip `build_runner`. |
